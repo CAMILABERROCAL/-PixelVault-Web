@@ -1,0 +1,51 @@
+<section class="tarjeta-form">
+  <h1>Crear cuenta</h1>
+  <p class="sub">Las cuentas nuevas se registran con el rol CLIENTE.</p>
+
+  @if (error()) {
+    <p class="aviso aviso-error">{{ error() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+    <div class="fila-2">
+      <label>
+        Nombre
+        <input type="text" formControlName="nombre" autocomplete="given-name" />
+        <app-campo-error [control]="f.nombre" />
+      </label>
+      <label>
+        Apellido
+        <input type="text" formControlName="apellido" autocomplete="family-name" />
+        <app-campo-error [control]="f.apellido" />
+      </label>
+    </div>
+
+    <label>
+      Correo electrónico
+      <input type="email" formControlName="correo" autocomplete="email" placeholder="correo@ejemplo.com" />
+      <app-campo-error [control]="f.correo" />
+    </label>
+
+    <label>
+      Contraseña
+      <input type="password" formControlName="password" autocomplete="new-password" />
+      <small class="ayuda">Mínimo 8 caracteres, con letras y números.</small>
+      <app-campo-error [control]="f.password" />
+    </label>
+
+    <label>
+      Confirmar contraseña
+      <input type="password" formControlName="confirmar" autocomplete="new-password" />
+      <app-campo-error [control]="f.confirmar" />
+      @if (form.hasError('noCoinciden') && f.confirmar.touched) {
+        <small class="error-campo">Las contraseñas no coinciden</small>
+      }
+    </label>
+
+    <button type="submit" class="btn btn-primario ancho" [disabled]="enviando()">
+      {{ enviando() ? 'Registrando…' : 'Registrarme' }}
+    </button>
+  </form>
+
+  <p class="pie-form">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+</section>

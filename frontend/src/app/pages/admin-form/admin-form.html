@@ -1,0 +1,77 @@
+<section class="tarjeta-form ancha">
+  <h1>{{ editando ? 'Editar videojuego' : 'Nuevo videojuego' }}</h1>
+  <p class="sub">Los campos con validación se verifican antes de enviar y también en el servidor.</p>
+
+  @if (error()) {
+    <p class="aviso aviso-error">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="vacio">Cargando…</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <label>
+        Título
+        <input type="text" formControlName="titulo" />
+        <app-campo-error [control]="f.titulo" />
+      </label>
+
+      <div class="fila-2">
+        <label>
+          Género
+          <input type="text" formControlName="genero" placeholder="Aventura, Acción, Deportes…" />
+          <app-campo-error [control]="f.genero" />
+        </label>
+        <label>
+          Plataforma
+          <input type="text" formControlName="plataforma" placeholder="Steam, EA App, Nintendo Switch…" />
+          <app-campo-error [control]="f.plataforma" />
+        </label>
+      </div>
+
+      <div class="fila-2">
+        <label>
+          Precio (S/)
+          <input type="number" step="0.01" min="0" formControlName="precio" />
+          <app-campo-error [control]="f.precio" />
+        </label>
+        <label>
+          URL o ruta de la imagen
+          <input type="text" formControlName="imagenUrl" placeholder="/img/zelda.jpg" />
+          <app-campo-error [control]="f.imagenUrl" />
+        </label>
+      </div>
+      
+      <label>
+        Existencias (licencias disponibles)
+        <input type="number" min="0" max="500" step="1" formControlName="stock" />
+        @if (editando) {
+          <small>
+            Actual: {{ stockActual() }}. Si subes el número, se generan claves nuevas
+            automáticamente (no se puede bajar).
+          </small>
+        }
+        <app-campo-error [control]="f.stock" />
+      </label>
+
+
+      <label>
+        Descripción
+        <textarea rows="3" formControlName="descripcion"></textarea>
+        <app-campo-error [control]="f.descripcion" />
+      </label>
+
+      <label class="casilla">
+        <input type="checkbox" formControlName="activo" />
+        Videojuego activo en el catálogo
+      </label>
+
+      <div class="acciones-form">
+        <a routerLink="/admin" class="btn btn-secundario">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="enviando()">
+          {{ enviando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

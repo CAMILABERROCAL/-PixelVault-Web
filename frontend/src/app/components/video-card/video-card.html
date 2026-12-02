@@ -1,0 +1,30 @@
+<article class="tarjeta">
+  <div class="tarjeta-img">
+    @if (juego().imagenUrl) {
+      <img [src]="juego().imagenUrl" [alt]="juego().titulo" loading="lazy" />
+    } @else {
+      <div class="sin-imagen">{{ juego().titulo.charAt(0) }}</div>
+    }
+    <span class="chip">{{ juego().plataforma }}</span>
+  </div>
+
+  <div class="tarjeta-cuerpo">
+    <span class="genero">{{ juego().genero }}</span>
+    <h3>{{ juego().titulo }}</h3>
+    @if (juego().descripcion) {
+      <p class="descripcion">{{ juego().descripcion }}</p>
+    }
+
+    <div class="tarjeta-pie">
+      <div>
+        <strong class="precio">S/ {{ juego().precio | number: '1.2-2' }}</strong>
+        <small [class.agotado]="sinStock()">
+          {{ sinStock() ? 'Sin licencias' : juego().stock + ' licencias disponibles' }}
+        </small>
+      </div>
+      <button type="button" class="btn btn-primario" [disabled]="sinStock()" (click)="agregar.emit(juego())">
+        Agregar
+      </button>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,31 @@
+<header class="navbar">
+  <a routerLink="/" class="logo">PIXEL<span>VAULT</span></a>
+
+  <nav class="nav-links">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Catálogo</a>
+    @if (auth.autenticado() && !auth.esAdmin()) {
+      <a routerLink="/mis-compras" routerLinkActive="activo">Mis compras</a>
+    }
+    @if (auth.esAdmin()) {
+      <a routerLink="/admin" routerLinkActive="activo">Panel admin</a>
+    }
+  </nav>
+
+  <div class="nav-acciones">
+    @if (auth.autenticado()) {
+      <span class="saludo">
+        Hola, {{ auth.sesion()?.nombre }}
+        <em class="rol">{{ auth.sesion()?.rol }}</em>
+      </span>
+      <button type="button" class="btn btn-secundario" (click)="auth.logout()">Salir</button>
+    } @else {
+      <a routerLink="/login" class="btn btn-secundario">Iniciar sesión</a>
+      <a routerLink="/registro" class="btn btn-secundario">Registrarse</a>
+    }
+    @if (!auth.esAdmin()) {
+      <button type="button" class="btn btn-primario" (click)="carrito.abierto.set(true)">
+        Carrito ({{ carrito.cantidadTotal() }})
+      </button>
+    }
+  </div>
+</header>

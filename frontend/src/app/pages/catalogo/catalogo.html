@@ -1,0 +1,50 @@
+<section class="hero">
+  <span class="etiqueta">TIENDA DIGITAL DE VIDEOJUEGOS</span>
+  <h1>Tu próxima aventura <span class="resalte">comienza aquí.</span></h1>
+  <p>Explora los mejores videojuegos, consulta precios y disponibilidad. No necesitas registrarte para descubrir nuestro catálogo.</p>
+</section>
+
+<section class="contenedor">
+  @if (sinPermiso) {
+    <p class="aviso aviso-error">Tu cuenta no tiene permiso para entrar al panel de administración.</p>
+  }
+
+  <div class="barra-filtros">
+    <div>
+      <h2>Nuestros videojuegos</h2>
+      <small>{{ filtrados().length }} resultado(s)</small>
+    </div>
+    <div class="filtros">
+      <input
+        type="search"
+        placeholder="Buscar por título o plataforma"
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+      <select [value]="genero()" (change)="genero.set($any($event.target).value)">
+        <option value="">Todos los géneros</option>
+        @for (g of generos(); track g) {
+          <option [value]="g">{{ g }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (mensaje()) {
+    <p class="aviso">{{ mensaje() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="vacio">Cargando catálogo…</p>
+  } @else if (error()) {
+    <p class="aviso aviso-error">{{ error() }}</p>
+  } @else if (filtrados().length === 0) {
+    <p class="vacio">No hay videojuegos que coincidan con tu búsqueda.</p>
+  } @else {
+    <div class="grilla">
+      @for (juego of filtrados(); track juego.id) {
+        <app-video-card [juego]="juego" (agregar)="agregar($event)" />
+      }
+    </div>
+  }
+</section>

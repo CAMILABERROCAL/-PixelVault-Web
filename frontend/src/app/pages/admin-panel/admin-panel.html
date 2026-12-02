@@ -1,0 +1,61 @@
+<section class="contenedor">
+  <div class="barra-filtros">
+    <div>
+      <h1>Panel de administración</h1>
+      <small>Gestiona el inventario de videojuegos digitales.</small>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <a routerLink="/admin/ventas" class="btn btn-secundario">Ver ventas</a>
+      <a routerLink="/admin/videojuegos/nuevo" class="btn btn-primario">+ Nuevo videojuego</a>
+    </div>
+  </div>
+
+  <div class="estadisticas">
+    <div class="estadistica"><span>Videojuegos registrados</span><strong>{{ videojuegos().length }}</strong></div>
+    <div class="estadistica"><span>Licencias disponibles</span><strong>{{ totalLicencias() }}</strong></div>
+    <div class="estadistica"><span>Géneros</span><strong>{{ totalGeneros() }}</strong></div>
+  </div>
+
+  @if (mensaje()) {
+    <p class="aviso">{{ mensaje() }}</p>
+  }
+  @if (error()) {
+    <p class="aviso aviso-error">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="vacio">Cargando inventario…</p>
+  } @else {
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>ID</th><th>Videojuego</th><th>Género</th><th>Plataforma</th>
+            <th>Precio</th><th>Licencias</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of videojuegos(); track v.id) {
+            <tr>
+              <td>{{ v.id }}</td>
+              <td>{{ v.titulo }}</td>
+              <td>{{ v.genero }}</td>
+              <td>{{ v.plataforma }}</td>
+              <td>S/ {{ v.precio | number: '1.2-2' }}</td>
+              <td>{{ v.stock ?? 0 }}</td>
+              <td>{{ v.activo ? 'Activo' : 'Inactivo' }}</td>
+              <td class="acciones">
+                <a [routerLink]="['/admin/videojuegos', v.id, 'editar']" class="btn btn-secundario">Editar</a>
+                @if (v.activo) {
+                  <button type="button" class="btn btn-peligro" (click)="eliminar(v)">Desactivar</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="vacio">No hay videojuegos registrados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

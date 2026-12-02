@@ -1,0 +1,49 @@
+<section class="contenedor">
+  <div class="barra-filtros">
+    <div>
+      <h1>Ventas</h1>
+      <small>Pedidos pagados por los clientes.</small>
+    </div>
+    <a routerLink="/admin" class="btn btn-secundario">← Volver al panel</a>
+  </div>
+
+  @if (error()) {
+    <p class="aviso aviso-error">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="vacio">Cargando ventas…</p>
+  } @else if (resumen(); as r) {
+    <div class="estadisticas">
+      <div class="estadistica"><span>Total vendido</span><strong>S/ {{ r.totalVendido | number: '1.2-2' }}</strong></div>
+      <div class="estadistica"><span>Ventas de hoy</span><strong>S/ {{ r.ventasHoy | number: '1.2-2' }}</strong></div>
+      <div class="estadistica"><span>Pedidos</span><strong>{{ r.pedidos }}</strong></div>
+      <div class="estadistica"><span>Licencias vendidas</span><strong>{{ r.licenciasVendidas }}</strong></div>
+    </div>
+
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Orden</th><th>Fecha</th><th>Cliente</th><th>Correo</th>
+            <th>Licencias</th><th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of r.ventas; track v.numeroOrden) {
+            <tr>
+              <td>{{ v.numeroOrden }}</td>
+              <td>{{ v.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ v.cliente }}</td>
+              <td>{{ v.correo }}</td>
+              <td>{{ v.licencias }}</td>
+              <td>S/ {{ v.total | number: '1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vacio">Aún no hay ventas registradas.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

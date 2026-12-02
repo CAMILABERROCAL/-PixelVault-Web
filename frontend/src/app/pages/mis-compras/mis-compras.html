@@ -1,0 +1,265 @@
+<section class="mc-contenedor">
+  <div class="mc-cabecera">
+    <div>
+      <h1>Mis compras</h1>
+      <p>Historial de órdenes realizadas y códigos de activación entregados.</p>
+    </div>
+
+    <div class="mc-cabecera-acciones">
+      
+      <a routerLink="/" class="btn btn-primario">Volver al catálogo</a>
+    </div>
+  </div>
+
+  @if (carrito.historial().length === 0) {
+    <div class="mc-vacio">
+      <h2>Aún no tienes compras registradas</h2>
+      <p>Cuando completes una compra desde tu carrito, aparecerá aquí con sus códigos digitales.</p>
+      <a routerLink="/" class="btn btn-primario">Explorar videojuegos</a>
+    </div>
+  } @else {
+    <div class="mc-lista-ordenes">
+      @for (orden of carrito.historial(); track orden.numeroOrden) {
+        <article class="mc-orden-card">
+          <div class="mc-orden-top">
+            <div>
+              <span class="mc-badge">✓ Completada</span>
+              <h2>Orden {{ orden.numeroOrden }}</h2>
+              <small>{{ orden.fecha }}</small>
+            </div>
+            <div class="mc-orden-total">
+              <span>Total pagado</span>
+              <strong>S/ {{ orden.total | number: '1.2-2' }}</strong>
+            </div>
+          </div>
+
+          <div class="mc-grid">
+            <div class="mc-bloque">
+              <h3>Videojuegos adquiridos</h3>
+              <ul class="mc-items">
+                @for (item of orden.items; track item.videojuegoId) {
+                  <li>
+                    <span>{{ item.titulo }} × {{ item.cantidad }}</span>
+                    <strong>S/ {{ item.subtotal | number: '1.2-2' }}</strong>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <div class="mc-bloque">
+              <h3>Códigos de activación</h3>
+              <div class="mc-licencias">
+                @for (lic of orden.licencias; track lic.clave) {
+                  <div class="mc-licencia-row">
+                    <div>
+                      <strong>{{ lic.titulo }}</strong>
+                      @if (lic.plataforma) {
+                        <small> · {{ lic.plataforma }}</small>
+                      }
+                      <code class="mc-clave">{{ lic.clave }}</code>
+                    </div>
+                    <button type="button" class="mc-btn-copiar" (click)="copiarClave(lic.clave)">
+                      {{ claveCopiada() === lic.clave ? 'Copiado' : 'Copiar' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<style>
+  .mc-contenedor {
+    max-width: 1040px;
+    margin: 28px auto;
+    padding: 0 20px 48px;
+    color: #f9fafb;
+  }
+
+  .mc-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .mc-cabecera h1 {
+    margin: 0 0 4px;
+    font-size: 1.75rem;
+  }
+
+  .mc-cabecera p {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 0.95rem;
+  }
+
+  .mc-cabecera-acciones {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .mc-vacio {
+    background: #111827;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 16px;
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  .mc-vacio h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+  }
+
+  .mc-vacio p {
+    margin: 0 0 20px;
+    color: #9ca3af;
+  }
+
+  .mc-lista-ordenes {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .mc-orden-card {
+    background: #111827;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .mc-orden-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .mc-badge {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .mc-orden-top h2 {
+    margin: 0 0 2px;
+    font-size: 1.15rem;
+  }
+
+  .mc-orden-top small {
+    color: #9ca3af;
+    font-size: 0.85rem;
+  }
+
+  .mc-orden-total {
+    text-align: right;
+  }
+
+  .mc-orden-total span {
+    display: block;
+    color: #9ca3af;
+    font-size: 0.8rem;
+  }
+
+  .mc-orden-total strong {
+    font-size: 1.2rem;
+    color: #f9fafb;
+  }
+
+  .mc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .mc-bloque h3 {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    color: #e5e7eb;
+  }
+
+  .mc-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mc-items li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #d1d5db;
+    background: rgba(15, 23, 42, 0.65);
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  .mc-licencias {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mc-licencia-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+
+  .mc-licencia-row small {
+    color: #9ca3af;
+    font-size: 0.8rem;
+  }
+
+  .mc-clave {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    color: #93c5fd;
+    margin-top: 3px;
+  }
+
+  .mc-btn-copiar {
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mc-btn-copiar:hover {
+    background: rgba(59, 130, 246, 0.28);
+  }
+</style>

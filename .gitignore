@@ -1,0 +1,26 @@
+# Dependencias y compilaciones
+node_modules/
+.angular/
+dist/
+target/
+coverage/
+# IDE/temporales
+.idea/
+.metals/
+.vscode/
+*.log
+*.zip
+*.class
+classpath.txt
+GenerarHash.java
+# Datos sensibles
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Volcados completos de bases de datos
+*dump*.sql
+*backup*.sql
+.DS_Store
+Thumbs.db

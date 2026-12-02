@@ -1,0 +1,258 @@
+@if (carrito.abierto()) {
+  <div class="fondo-modal" (click)="cerrar()"></div>
+  <aside class="carrito" aria-label="Carrito de compras">
+    <div class="carrito-cabecera">
+      <h2>Tu carrito</h2>
+      <button type="button" class="btn btn-secundario" (click)="cerrar()">Cerrar</button>
+    </div>
+
+    @if (carrito.items().length === 0) {
+      <p class="vacio">Aún no agregaste videojuegos.</p>
+    } @else {
+      <ul class="carrito-lista">
+        @for (item of carrito.items(); track item.videojuego.id) {
+          <li class="carrito-item">
+            <div>
+              <strong>{{ item.videojuego.titulo }}</strong>
+              <small>S/ {{ item.videojuego.precio | number: '1.2-2' }} c/u</small>
+            </div>
+            <div class="cantidad">
+              <button type="button" (click)="carrito.cambiarCantidad(item.videojuego.id, -1)" aria-label="Quitar uno">−</button>
+              <span>{{ item.cantidad }}</span>
+              <button type="button" (click)="carrito.cambiarCantidad(item.videojuego.id, 1)" aria-label="Agregar uno">+</button>
+              <button type="button" class="quitar" (click)="carrito.quitar(item.videojuego.id)">Quitar</button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <div class="carrito-total">
+        <span>Total</span>
+        <strong>S/ {{ carrito.total() | number: '1.2-2' }}</strong>
+      </div>
+
+      @if (aviso()) {
+        <p class="aviso">{{ aviso() }}</p>
+      }
+
+      <button
+        type="button"
+        class="btn btn-primario ancho"
+        [disabled]="procesando()"
+        (click)="proceder()"
+      >
+        {{ procesando() ? 'Procesando pago...' : 'Proceder al pago' }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-secundario ancho"
+        [disabled]="procesando()"
+        (click)="carrito.vaciar()"
+      >
+        Vaciar carrito
+      </button>
+    }
+  </aside>
+}
+
+@if (carrito.ultimaCompra(); as compra) {
+  <div class="pv-modal-backdrop" (click)="cerrarModalExito()">
+    <div class="pv-modal-card" role="dialog" aria-modal="true" aria-labelledby="titulo-compra-exito" (click)="$event.stopPropagation()">
+      <div class="pv-modal-header">
+        <div class="pv-badge-exito">✓ Compra completada</div>
+        <h2 id="titulo-compra-exito">¡Su compra se ha realizado con éxito!</h2>
+        <p class="pv-subtitulo">
+          Orden <strong>{{ compra.numeroOrden }}</strong> · {{ compra.fecha }}
+        </p>
+      </div>
+
+      <div class="pv-seccion">
+        <h3>Resumen de videojuegos</h3>
+        <ul class="pv-lista-resumen">
+          @for (item of compra.items; track item.videojuegoId) {
+            <li>
+              <span>{{ item.titulo }} × {{ item.cantidad }}</span>
+              <strong>S/ {{ item.subtotal | number: '1.2-2' }}</strong>
+            </li>
+          }
+        </ul>
+        <div class="pv-total-fila">
+          <span>Total pagado</span>
+          <strong>S/ {{ compra.total | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="pv-seccion">
+        <h3>Claves de activación digitales</h3>
+        <div class="pv-licencias-lista">
+          @for (lic of compra.licencias; track lic.clave) {
+            <div class="pv-licencia-item">
+              <div class="pv-licencia-info">
+                <strong>{{ lic.titulo }}</strong>
+                @if (lic.plataforma) {
+                  <small>{{ lic.plataforma }}</small>
+                }
+                <code class="pv-clave-code">{{ lic.clave }}</code>
+              </div>
+              <button
+                type="button"
+                class="pv-btn-copiar"
+                (click)="copiarClave(lic.clave)"
+              >
+                {{ claveCopiada() === lic.clave ? 'Copiado' : 'Copiar' }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="pv-modal-acciones">
+        <button type="button" class="btn btn-primario ancho" (click)="cerrarModalExito()">
+          Aceptar y seguir comprando
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<style>
+  .pv-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 17, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 2000;
+  }
+
+  .pv-modal-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #111827;
+    color: #f9fafb;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .pv-badge-exito {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .pv-modal-header h2 {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+  }
+
+  .pv-subtitulo {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 0.875rem;
+  }
+
+  .pv-seccion {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .pv-seccion h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    color: #e5e7eb;
+  }
+
+  .pv-lista-resumen {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pv-lista-resumen li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #d1d5db;
+  }
+
+  .pv-total-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    font-size: 1rem;
+  }
+
+  .pv-licencias-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pv-licencia-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .pv-licencia-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .pv-licencia-info small {
+    color: #9ca3af;
+    font-size: 0.78rem;
+  }
+
+  .pv-clave-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    color: #93c5fd;
+    margin-top: 2px;
+  }
+
+  .pv-btn-copiar {
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pv-btn-copiar:hover {
+    background: rgba(59, 130, 246, 0.28);
+  }
+
+  .pv-modal-acciones {
+    margin-top: 20px;
+  }
+</style>
